@@ -1,132 +1,133 @@
+# CIPHER X QUANTUM — Presentation Content (10 Slides, Final Version)
 
-SLIDE 1 — Title
+---
 
-Quantum-Secure Encryption
-Using BB84 Key Distribution + One-Time Pad
+## SLIDE 1 — Title
+
+**Quantum-Secure Encryption**
+Using BB84 Key Distribution + One-Time Pad + Hashing
 
 Team: [your names]
 CIPHER X QUANTUM
 
+---
 
-SLIDE 2 — The Problem
+## SLIDE 2 — The Problem
 
-Classical encryption has a silent weakness.
+**Classical encryption has a silent weakness.**
 
+* Traditional key exchange can be intercepted without anyone knowing
+* An eavesdropper can copy a key in transit, undetected
+* We need a way to know — with certainty — if someone was listening
 
-Traditional key exchange can be intercepted without anyone knowing
-An eavesdropper can copy a key in transit, undetected
-We need a way to know — with certainty — if someone was listening
+**Quantum physics gives us that certainty.**
 
+---
 
-Quantum physics gives us that certainty.
+## SLIDE 3 — Our Solution (Overview)
 
+**We built a system that:**
 
-SLIDE 3 — Our Solution (Overview)
+1. Generates a truly random secret key using quantum superposition
+2. Detects eavesdropping using the laws of physics, not guesswork
+3. Strengthens the key further using cryptographic hashing
+4. Encrypts the dataset with a mathematically unbreakable cipher
+5. Verifies data integrity end-to-end
 
-We built a system that:
+**Quantum for the key. Hashing for extra safety. Classical for the lock.**
 
+---
 
-Generates a truly random secret key using quantum superposition
-Detects eavesdropping using the laws of physics, not guesswork
-Encrypts the dataset with a mathematically unbreakable cipher
-Verifies data integrity end-to-end
+## SLIDE 4 — Encryption Workflow
 
+**Dataset → Quantum Key Generation (BB84) → Eavesdropper Check → Privacy Amplification (Hash) → Encrypt (XOR / OTP) → Secure Output**
 
-Quantum for the key. Classical for the lock.
+* Step 1: Alice and Bob exchange qubits
+* Step 2: Compare bases publicly, keep matching bits
+* Step 3: Sample-check for errors → abort if tampered
+* Step 4: Hash the surviving key (SHA-256)
+* Step 5: Encrypt the dataset using the hashed key
+* Step 6: Decrypt and verify — both byte match and integrity hash
 
+---
 
-SLIDE 4 — Encryption Workflow
+## SLIDE 5 — Circuit Design: Alice's Side
 
-Dataset → Quantum Key Generation (BB84) → Eavesdropper Check → Encrypt (XOR / One-Time Pad) → Secure Output
+**How one qubit gets encoded**
 
+* `X` gate → encodes the secret bit (0 or 1)
+* `H` gate → randomly chosen "basis" (Z = straight, X = tilted)
+* Each qubit is genuinely unpredictable — not pseudo-random like a normal computer
 
-Step 1: Alice and Bob exchange qubits
-Step 2: Compare bases publicly, keep matching bits
-Step 3: Sample-check for errors → abort if tampered
-Step 4: Use the verified key to encrypt the dataset
-Step 5: Decrypt and confirm byte-for-byte accuracy
+*[Insert circuit diagram — Alice's half]*
 
+---
 
+## SLIDE 6 — Circuit Design: Eve & Bob's Side
 
-SLIDE 5 — Circuit Design: Alice's Side
+**What happens after the qubit is sent**
 
-How one qubit gets encoded
+* Eve (if present) must guess a basis to measure — and disturbs the qubit if she guesses wrong
+* Bob also guesses a basis independently
+* If Bob's guess matches Alice's original basis, he reads the correct bit
 
+*[Insert circuit diagram — Eve/Bob's half]*
 
-X gate → encodes the secret bit (0 or 1)
-H gate → randomly chosen "basis" (Z = straight, X = tilted)
-Each qubit is genuinely unpredictable — not pseudo-random like a normal computer
+**Measuring a qubit changes it — this is physics, not a design choice.**
 
+---
 
-[Insert circuit diagram — Alice's half]
+## SLIDE 7 — Security Logic: Why the Cipher Is Unbreakable
 
+**One-Time Pad (OTP):**
 
-SLIDE 6 — Circuit Design: Eve & Bob's Side
+* Key is exactly as long as the data
+* Every byte of the key is truly random
+* The key is used exactly once, never reused
 
-What happens after the qubit is sent
-
-
-Eve (if present) must guess a basis to measure — and disturbs the qubit if she guesses wrong
-Bob also guesses a basis independently
-If Bob's guess matches Alice's original basis, he reads the correct bit
-
-
-[Insert circuit diagram — Eve/Bob's half]
-
-Measuring a qubit changes it — this is physics, not a design choice.
-
-
-SLIDE 7 — Security Logic: Why It's Unbreakable
-
-One-Time Pad (OTP):
-
-
-Key is exactly as long as the data
-Every byte of the key is truly random
-The key is used exactly once, never reused
-
-
-Mathematically proven (Shannon, 1949):
+**Mathematically proven (Shannon, 1949):**
 Without the key, every possible original message is equally likely.
 There is nothing to "solve" — no brute-force shortcut exists.
 
+---
 
-SLIDE 8 — Security Logic: Catching an Eavesdropper
+## SLIDE 8 — Security Logic: Hashing (Two Layers of Protection)
 
-Live test results from our system:
+**What is hashing?**
+A one-way "fingerprint" function — same input always gives the same output, but the output can't be reversed, and even a tiny change scrambles it completely.
 
-ScenarioError RateResultNo eavesdropper0.0%Key accepted ✅Eavesdropper present42.4% – 50.7%Key rejected — ABORTED ❌
+**Layer 1 — Privacy Amplification:**
+We hash the raw quantum key (SHA-256) before using it — so even a tiny partial leak to an eavesdropper becomes useless.
 
-Any interception physically disturbs the qubits — and we catch it before the key is ever used.
+**Layer 2 — Integrity Check:**
+We hash the original data before encrypting and after decrypting. If even one byte was tampered with in transit, the hashes won't match.
 
+*Confidentiality (OTP) and integrity (hashing) are two different guarantees — our system provides both.*
 
-SLIDE 9 — Live Demo / Results
+---
 
-Real dataset test (753-byte CSV — customer transaction records)
+## SLIDE 9 — Live Demo / Results
 
+**Real test on a 55-byte dataset:**
 
-Original: transaction_id,customer_name,email...
-Encrypted (hex): 446fcd8aa08b347d8068965f...
-Decrypted: matches original exactly, byte-for-byte
+| Scenario | Result |
+|---|---|
+| Normal run | Error rate 0.0% → Key accepted → Decryption matches original ✅ |
+| Eavesdropper present | Error rate 47.2% → **ABORTED** — key rejected ❌ |
+| Ciphertext tampered after encryption | Integrity check **failed** — tampering caught ❌ |
 
+**Encrypted output (hex preview):**
+`9adbb0fbca8e1040e0c75c4a5161806...`
 
-Bonus security layers implemented:
+---
 
+## SLIDE 10 — Limitations & Conclusion
 
-Privacy amplification (SHA-256 hashing of the key)
-Integrity check (detects tampering with the encrypted file itself)
+**Honest limitations:**
+* Scales in qubit count with data size (larger datasets need more qubits)
+* Basic BB84 doesn't yet authenticate Alice and Bob to each other
+* Real-world systems would pair this with a fast classical cipher (e.g. AES) for very large data
 
+**What we demonstrated:**
+A working, tested, physically-secure key exchange — where eavesdropping and tampering are both *detected*, not just prevented in theory.
 
-
-SLIDE 10 — Limitations & Conclusion
-
-Honest limitations:
-
-
-Scales in qubit count with data size (larger datasets need more qubits)
-Basic BB84 doesn't yet authenticate Alice and Bob to each other
-Real-world systems would pair this with a fast classical cipher (e.g. AES) for very large data
-
-
-What we demonstrated:
-A working, tested, physically-secure key exchange — where eavesdropping isn't just prevented, it's detected.

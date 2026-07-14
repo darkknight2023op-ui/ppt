@@ -1,11 +1,11 @@
-# CIPHER X QUANTUM — Presentation Content (10 Slides, Final Version)
+# CIPHER X QUANTUM — Presentation Content (10 Slides, v2 Final)
 
 ---
 
 ## SLIDE 1 — Title
 
 **Quantum-Secure Encryption**
-Using BB84 Key Distribution + One-Time Pad + Hashing
+BB84 Key Distribution + AES-256-GCM + Hashing
 
 Team: [your names]
 CIPHER X QUANTUM
@@ -16,9 +16,9 @@ CIPHER X QUANTUM
 
 **Classical encryption has a silent weakness.**
 
-* Traditional key exchange can be intercepted without anyone knowing
-* An eavesdropper can copy a key in transit, undetected
-* We need a way to know — with certainty — if someone was listening
+- Traditional key exchange can be intercepted without anyone knowing
+- An eavesdropper can copy a key in transit, undetected
+- We need a way to know — with certainty — if someone was listening
 
 **Quantum physics gives us that certainty.**
 
@@ -28,26 +28,29 @@ CIPHER X QUANTUM
 
 **We built a system that:**
 
-1. Generates a truly random secret key using quantum superposition
+1. Generates a truly random 256-bit secret key using quantum superposition
 2. Detects eavesdropping using the laws of physics, not guesswork
-3. Strengthens the key further using cryptographic hashing
-4. Encrypts the dataset with a mathematically unbreakable cipher
-5. Verifies data integrity end-to-end
+3. Authenticates Alice and Bob to prevent impersonation
+4. Strengthens the key using cryptographic hashing (privacy amplification)
+5. Encrypts data of ANY size using the quantum key + AES-256-GCM
+6. Prevents accidental key reuse
+7. Detects any tampering with the encrypted file automatically
 
-**Quantum for the key. Hashing for extra safety. Classical for the lock.**
+**Quantum for the key. AES for the lock. Hashing for extra safety.**
 
 ---
 
 ## SLIDE 4 — Encryption Workflow
 
-**Dataset → Quantum Key Generation (BB84) → Eavesdropper Check → Privacy Amplification (Hash) → Encrypt (XOR / OTP) → Secure Output**
+**Dataset → Quantum Key Generation (BB84, fixed 256 bits) → Authenticate → Eavesdropper Check → Privacy Amplification (Hash) → Key-Reuse Check → AES-256-GCM Encrypt → Secure Output**
 
-* Step 1: Alice and Bob exchange qubits
-* Step 2: Compare bases publicly, keep matching bits
-* Step 3: Sample-check for errors → abort if tampered
-* Step 4: Hash the surviving key (SHA-256)
-* Step 5: Encrypt the dataset using the hashed key
-* Step 6: Decrypt and verify — both byte match and integrity hash
+- Step 1: Alice and Bob exchange qubits (always just 256 bits worth — regardless of file size)
+- Step 2: Authenticate the basis exchange using a shared secret (HMAC)
+- Step 3: Sample-check for errors → abort if tampered
+- Step 4: Hash the surviving key (SHA-256) → 256-bit final key
+- Step 5: Check the key hasn't been used before
+- Step 6: Encrypt the full dataset using AES-256-GCM
+- Step 7: Decrypt and verify — AES-GCM itself rejects any tampered data
 
 ---
 
@@ -55,9 +58,9 @@ CIPHER X QUANTUM
 
 **How one qubit gets encoded**
 
-* `X` gate → encodes the secret bit (0 or 1)
-* `H` gate → randomly chosen "basis" (Z = straight, X = tilted)
-* Each qubit is genuinely unpredictable — not pseudo-random like a normal computer
+- `X` gate → encodes the secret bit (0 or 1)
+- `H` gate → randomly chosen "basis" (Z = straight, X = tilted)
+- Each qubit is genuinely unpredictable — not pseudo-random like a normal computer
 
 *[Insert circuit diagram — Alice's half]*
 
@@ -67,9 +70,9 @@ CIPHER X QUANTUM
 
 **What happens after the qubit is sent**
 
-* Eve (if present) must guess a basis to measure — and disturbs the qubit if she guesses wrong
-* Bob also guesses a basis independently
-* If Bob's guess matches Alice's original basis, he reads the correct bit
+- Eve (if present) must guess a basis to measure — and disturbs the qubit if she guesses wrong
+- Bob also guesses a basis independently
+- If Bob's guess matches Alice's original basis, he reads the correct bit
 
 *[Insert circuit diagram — Eve/Bob's half]*
 
@@ -77,57 +80,57 @@ CIPHER X QUANTUM
 
 ---
 
-## SLIDE 7 — Security Logic: Why the Cipher Is Unbreakable
+## SLIDE 7 — Security Logic: Solving the Scale Problem
 
-**One-Time Pad (OTP):**
+**The challenge:** Quantum key generation is slow — it can't realistically scale to large datasets byte-for-byte.
 
-* Key is exactly as long as the data
-* Every byte of the key is truly random
-* The key is used exactly once, never reused
+**Our solution — a hybrid design:**
+- Quantum computer generates a small, fixed 256-bit key (not a huge one)
+- That key drives AES-256-GCM, a fast, industry-standard cipher, for the actual data
+- Result: works on a 55-byte file or a 55-megabyte file with the same quantum cost
 
-**Mathematically proven (Shannon, 1949):**
-Without the key, every possible original message is equally likely.
-There is nothing to "solve" — no brute-force shortcut exists.
+*This mirrors how real-world quantum-safe systems are actually built.*
 
 ---
 
-## SLIDE 8 — Security Logic: Hashing (Two Layers of Protection)
+## SLIDE 8 — Security Logic: Defense in Depth
 
-**What is hashing?**
-A one-way "fingerprint" function — same input always gives the same output, but the output can't be reversed, and even a tiny change scrambles it completely.
+**Four independent layers of protection:**
 
-**Layer 1 — Privacy Amplification:**
-We hash the raw quantum key (SHA-256) before using it — so even a tiny partial leak to an eavesdropper becomes useless.
+1. **Eavesdropper detection** — physics-based, catches interception (0% vs ~48% error rate)
+2. **Authentication (HMAC)** — prevents Eve from impersonating Alice or Bob
+3. **Privacy amplification (hashing)** — destroys any partial key leakage
+4. **Key-reuse prevention** — refuses to reuse a key, closing a classic OTP failure mode
 
-**Layer 2 — Integrity Check:**
-We hash the original data before encrypting and after decrypting. If even one byte was tampered with in transit, the hashes won't match.
-
-*Confidentiality (OTP) and integrity (hashing) are two different guarantees — our system provides both.*
+**Plus: AES-256-GCM provides built-in tamper detection on the data itself.**
 
 ---
 
 ## SLIDE 9 — Live Demo / Results
 
-**Real test on a 55-byte dataset:**
+**Real test on a 753-byte transaction dataset:**
 
 | Scenario | Result |
 |---|---|
-| Normal run | Error rate 0.0% → Key accepted → Decryption matches original ✅ |
-| Eavesdropper present | Error rate 47.2% → **ABORTED** — key rejected ❌ |
-| Ciphertext tampered after encryption | Integrity check **failed** — tampering caught ❌ |
+| Normal run | Error rate 0.0% → Key accepted → Decryption matches exactly ✅ |
+| Eavesdropper present | Error rate 48.5% → **ABORTED** — key rejected ❌ |
+| Ciphertext tampered after encryption | AES-GCM **refuses to decrypt** — `InvalidTag` error ❌ |
+| Key reused deliberately | **Blocked** — "This key has already been used" ❌ |
 
 **Encrypted output (hex preview):**
-`9adbb0fbca8e1040e0c75c4a5161806...`
+`a3ab401e126a80694336bf24a660032...`
 
 ---
 
 ## SLIDE 10 — Limitations & Conclusion
 
-**Honest limitations:**
-* Scales in qubit count with data size (larger datasets need more qubits)
-* Basic BB84 doesn't yet authenticate Alice and Bob to each other
-* Real-world systems would pair this with a fast classical cipher (e.g. AES) for very large data
+**Honest limitations (and why they're okay for now):**
+- Randomness is simulator-based, not real quantum hardware — needs IBM Quantum hardware access to fully realize
+- Authentication currently relies on a pre-shared secret whose own setup isn't solved here (a known, accepted challenge in all authenticated systems)
+- No formal error-correction protocol (like Cascade) — out of scope for this timeframe
+- No amount of cryptography protects against a stolen device or human error
 
 **What we demonstrated:**
-A working, tested, physically-secure key exchange — where eavesdropping and tampering are both *detected*, not just prevented in theory.
+A working, tested, multi-layered secure system — where eavesdropping, tampering, impersonation, and key reuse are all *actively detected*, not just theoretically prevented.
 
+**Thank you. Questions?**
